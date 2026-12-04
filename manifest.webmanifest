@@ -1,6 +1,6 @@
 {
-  "name": "Kaykay Zili",
-  "short_name": "Kaykay Zili",
+  "name": "SkateboardRing",
+  "short_name": "SkateboardRing",
   "description": "Skateboard bicycle bell / Kaykay için bisiklet zili",
   "start_url": "./index.html",
   "scope": "./",

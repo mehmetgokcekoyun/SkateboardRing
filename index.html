@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Kaykay Zili</title>
+<title>SkateboardRing</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -54,7 +54,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--btn);cursor:pointer;marg
 </head>
 <body>
 <div class="app">
-  <div class="title">KAYKAY ZİLİ<small id="sub"></small></div>
+  <div class="title">SkateboardRing<small id="sub"></small></div>
   <button class="gear" id="gear" aria-label="Settings">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -77,6 +77,7 @@ input[type=range]{flex:1;height:44px;accent-color:var(--btn);cursor:pointer;marg
     <div class="row"><label id="t_shape"></label><div class="opts" id="shapes"></div></div>
     <div class="row"><label id="t_color"></label><div class="opts" id="colors"></div></div>
     <div class="row"><label id="t_volume"></label><div class="vol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><input type="range" id="vol" min="0" max="100" step="1"><span id="volpct"></span></div></div>
+    <div class="row"><label id="t_sound"></label><div class="opts" id="sounds"></div></div>
     <div class="row"><label id="t_theme"></label><div class="opts" id="themes"></div></div>
     <div class="row"><label id="t_lang"></label><div class="opts" id="langs"></div></div>
   </div>
@@ -85,18 +86,18 @@ input[type=range]{flex:1;height:44px;accent-color:var(--btn);cursor:pointer;marg
 <script>
 var I18N={
  tr:{sub:"Kayarken çal!",hint:"Zili çalmak için dokun",settings:"Ayarlar",shape:"Buton şekli",color:"Buton rengi",theme:"Tema",lang:"Dil",
-  volume:"Ses seviyesi",circle:"Daire",squircle:"Yuvarlak kare",square:"Kare",hexagon:"Altıgen",diamond:"Elmas",light:"Açık",dark:"Koyu",custom:"Özel renk"},
+  volume:"Ses seviyesi",sound:"Zil sesi",s_classic:"Klasik",s_bright:"Parlak",s_triple:"Üçlü",s_vintage:"Nostaljik",s_horn:"Korna",circle:"Daire",squircle:"Yuvarlak kare",square:"Kare",hexagon:"Altıgen",diamond:"Elmas",light:"Açık",dark:"Koyu",custom:"Özel renk"},
  en:{sub:"Ring while you roll!",hint:"Tap to ring the bell",settings:"Settings",shape:"Button shape",color:"Button color",theme:"Theme",lang:"Language",
-  volume:"Volume",circle:"Circle",squircle:"Squircle",square:"Square",hexagon:"Hexagon",diamond:"Diamond",light:"Light",dark:"Dark",custom:"Custom color"},
+  volume:"Volume",sound:"Bell sound",s_classic:"Classic",s_bright:"Bright",s_triple:"Triple",s_vintage:"Vintage",s_horn:"Horn",circle:"Circle",squircle:"Squircle",square:"Square",hexagon:"Hexagon",diamond:"Diamond",light:"Light",dark:"Dark",custom:"Custom color"},
  es:{sub:"¡Toca mientras patinas!",hint:"Toca para sonar el timbre",settings:"Ajustes",shape:"Forma del botón",color:"Color del botón",theme:"Tema",lang:"Idioma",
-  volume:"Volumen",circle:"Círculo",squircle:"Cuadrado redondo",square:"Cuadrado",hexagon:"Hexágono",diamond:"Rombo",light:"Claro",dark:"Oscuro",custom:"Color personalizado"}
+  volume:"Volumen",sound:"Sonido del timbre",s_classic:"Clásico",s_bright:"Brillante",s_triple:"Triple",s_vintage:"Vintage",s_horn:"Bocina",circle:"Círculo",squircle:"Cuadrado redondo",square:"Cuadrado",hexagon:"Hexágono",diamond:"Rombo",light:"Claro",dark:"Oscuro",custom:"Color personalizado"}
 };
 var LANGS={tr:"Türkçe",en:"English",es:"Español"};
 var SHAPES=["circle","squircle","square","hexagon","diamond"];
 var COLORS=["#ff5a36","#2f80ed","#27ae60","#f2c94c","#9b51e0","#eb4d9a","#222222"];
 var sysDark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
 var sysLang=(navigator.language||"tr").slice(0,2);
-var S={shape:"circle",color:COLORS[0],theme:sysDark?"dark":"light",lang:I18N[sysLang]?sysLang:"tr",volume:0.8};
+var S={shape:"circle",color:COLORS[0],theme:sysDark?"dark":"light",lang:I18N[sysLang]?sysLang:"tr",volume:0.8,sound:"classic"};
 try{var saved=JSON.parse(localStorage.getItem("kaykayZili")||"null");if(saved)for(var k in saved)S[k]=saved[k];}catch(e){}
 function save(){try{localStorage.setItem("kaykayZili",JSON.stringify(S));}catch(e){}}
 var $=function(id){return document.getElementById(id)};
@@ -111,7 +112,9 @@ function render(){
   $("bell").setAttribute("data-shape",S.shape);
   $("sub").textContent=T("sub");$("hint").textContent=T("hint");
   $("t_settings").textContent=T("settings");$("t_shape").textContent=T("shape");
-  $("t_color").textContent=T("color");$("t_theme").textContent=T("theme");$("t_lang").textContent=T("lang");$("t_volume").textContent=T("volume");
+  $("t_color").textContent=T("color");$("t_theme").textContent=T("theme");$("t_lang").textContent=T("lang");$("t_volume").textContent=T("volume");$("t_sound").textContent=T("sound");
+  var so=$("sounds");so.innerHTML="";
+  Object.keys(SOUNDS).forEach(function(k){mk(so,"opt",T("s_"+k),S.sound===k,function(){S.sound=k;save();render();ring();});});
   $("vol").value=Math.round(S.volume*100);$("volpct").textContent=Math.round(S.volume*100)+"%";
   var m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme==="dark"?"#121212":"#f4f4f1";
   var sh=$("shapes");sh.innerHTML="";
@@ -127,7 +130,14 @@ function render(){
   Object.keys(LANGS).forEach(function(l){mk(lg,"opt",LANGS[l],S.lang===l,function(){S.lang=l;save();render();});});
 }
 
-/* Bisiklet zili sesi (Web Audio ile sentezlenir) */
+/* 5 farklı zil sesi (Web Audio ile sentezlenir) */
+var SOUNDS={
+ classic:{hits:[0,0.16],p:[[2637,.55],[3951,.35],[5274,.22],[7040,.12]],dec:.9,det:[1,1.012],type:"sine",lvl:.35},
+ bright:{hits:[0],p:[[3520,.6],[5280,.4],[7040,.25],[10560,.1]],dec:1.6,det:[1,1.006],type:"sine",lvl:.4},
+ triple:{hits:[0,.13,.26],p:[[2349,.55],[3520,.35],[4698,.2]],dec:.45,det:[1,1.01],type:"sine",lvl:.35},
+ vintage:{hits:[0,.2],p:[[1760,.6],[2637,.4],[3520,.25],[4400,.12]],dec:1.3,det:[1,1.015],type:"sine",lvl:.35},
+ horn:{hits:[0,.22],p:[[392,.3],[523,.25]],dec:.2,det:[1],type:"square",lvl:.3}
+};
 var ctx=null,master=null;
 function ring(){
   try{
@@ -139,17 +149,19 @@ function ring(){
     }
     if(ctx.state==="suspended")ctx.resume();
     master.gain.value=S.volume*S.volume*2.2;
+    var snd=SOUNDS[S.sound]||SOUNDS.classic;
     var now=ctx.currentTime;
-    [0,0.16].forEach(function(off){
+    snd.hits.forEach(function(off){
       var t=now+off;
-      [[2637,0.55],[3951,0.35],[5274,0.22],[7040,0.12]].forEach(function(p,i){
-        [1,1.012].forEach(function(det){
+      snd.p.forEach(function(p,i){
+        snd.det.forEach(function(det){
           var o=ctx.createOscillator(),g=ctx.createGain();
-          o.type="sine";o.frequency.value=p[0]*det;
+          var d=Math.max(.15,snd.dec*(1-i*.13));
+          o.type=snd.type;o.frequency.value=p[0]*det;
           g.gain.setValueAtTime(0.0001,t);
-          g.gain.exponentialRampToValueAtTime(p[1]*0.35,t+0.004);
-          g.gain.exponentialRampToValueAtTime(0.0001,t+0.9-i*0.12);
-          o.connect(g);g.connect(master);o.start(t);o.stop(t+1);
+          g.gain.exponentialRampToValueAtTime(p[1]*snd.lvl,t+0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+          o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.1);
         });
       });
     });
