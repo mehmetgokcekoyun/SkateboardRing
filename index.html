@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kaykay Zili</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f4f1;--fg:#1c1c1a;--card:#ffffff;--line:#d9d9d3;--muted:#6b6b66;--btn:#ff5a36;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#f1f1ee;--card:#1e1e1e;--line:#333;--muted:#9a9a94}}
+:root[data-theme="dark"]{--bg:#121212;--fg:#f1f1ee;--card:#1e1e1e;--line:#333;--muted:#9a9a94}
+:root[data-theme="light"]{--bg:#f4f4f1;--fg:#1c1c1a;--card:#ffffff;--line:#d9d9d3;--muted:#6b6b66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden;overscroll-behavior:none}
+.app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.gear{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.title{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:20px;font-weight:700;letter-spacing:.04em;font-size:18px}
+.title small{display:block;font-weight:400;color:var(--muted);font-size:12px;letter-spacing:0;margin-top:2px}
+#bell{width:min(78vw,56vh,340px);aspect-ratio:1;border:0;background:var(--btn);color:#fff;display:grid;place-items:center;cursor:pointer;
+ box-shadow:0 10px 0 rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.25);transition:transform .06s,box-shadow .06s;border-radius:50%;padding:0}
+#bell.pressed{transform:translateY(8px);box-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.25)}
+#bell[data-shape="circle"]{border-radius:50%}
+#bell[data-shape="squircle"]{border-radius:32%}
+#bell[data-shape="square"]{border-radius:10%}
+#bell[data-shape="hexagon"]{border-radius:0;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);box-shadow:none}
+#bell[data-shape="diamond"]{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:none}
+#bell svg{width:72%;height:72%;pointer-events:none}
+.hint{margin-top:34px;color:var(--muted);font-size:14px}
+.panel{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.panel.open{display:flex}
+.sheet{width:100%;max-width:520px;max-height:88%;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+.sheet h2{margin:0 0 14px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.close{border:0;background:transparent;color:var(--fg);font-size:26px;cursor:pointer;padding:4px 10px}
+.row{margin:18px 0}
+.row label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:15px;cursor:pointer;min-height:44px}
+.opt.on{border-color:var(--btn);background:var(--btn);color:#fff}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:var(--fg)}
+input[type=color]{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+input[type=range]{flex:1;height:44px;accent-color:var(--btn);cursor:pointer;margin:0}
+.vol{display:flex;align-items:center;gap:12px}
+.vol svg{flex:none;color:var(--muted)}
+#volpct{width:48px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="title">KAYKAY ZİLİ<small id="sub"></small></div>
+  <button class="gear" id="gear" aria-label="Settings">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+  <button id="bell" data-shape="circle" aria-label="Bell">
+    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 40 Q8 50 20 50 L80 50 Q92 50 92 40" fill="currentColor" stroke="none"/>
+      <path d="M8 40 Q4 38 6 33" />
+      <circle cx="30" cy="64" r="7" fill="currentColor" stroke="none"/>
+      <circle cx="70" cy="64" r="7" fill="currentColor" stroke="none"/>
+      <path d="M30 51 V57 M70 51 V57"/>
+      <path d="M72 22 q6 -6 12 0 M66 14 q12 -12 24 0" stroke-width="4" opacity=".85"/>
+    </svg>
+  </button>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="panel" id="panel">
+  <div class="sheet">
+    <h2><span id="t_settings"></span><button class="close" id="close" aria-label="Close">×</button></h2>
+    <div class="row"><label id="t_shape"></label><div class="opts" id="shapes"></div></div>
+    <div class="row"><label id="t_color"></label><div class="opts" id="colors"></div></div>
+    <div class="row"><label id="t_volume"></label><div class="vol"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><input type="range" id="vol" min="0" max="100" step="1"><span id="volpct"></span></div></div>
+    <div class="row"><label id="t_theme"></label><div class="opts" id="themes"></div></div>
+    <div class="row"><label id="t_lang"></label><div class="opts" id="langs"></div></div>
+  </div>
+</div>
+
+<script>
+var I18N={
+ tr:{sub:"Kayarken çal!",hint:"Zili çalmak için dokun",settings:"Ayarlar",shape:"Buton şekli",color:"Buton rengi",theme:"Tema",lang:"Dil",
+  volume:"Ses seviyesi",circle:"Daire",squircle:"Yuvarlak kare",square:"Kare",hexagon:"Altıgen",diamond:"Elmas",light:"Açık",dark:"Koyu",custom:"Özel renk"},
+ en:{sub:"Ring while you roll!",hint:"Tap to ring the bell",settings:"Settings",shape:"Button shape",color:"Button color",theme:"Theme",lang:"Language",
+  volume:"Volume",circle:"Circle",squircle:"Squircle",square:"Square",hexagon:"Hexagon",diamond:"Diamond",light:"Light",dark:"Dark",custom:"Custom color"},
+ es:{sub:"¡Toca mientras patinas!",hint:"Toca para sonar el timbre",settings:"Ajustes",shape:"Forma del botón",color:"Color del botón",theme:"Tema",lang:"Idioma",
+  volume:"Volumen",circle:"Círculo",squircle:"Cuadrado redondo",square:"Cuadrado",hexagon:"Hexágono",diamond:"Rombo",light:"Claro",dark:"Oscuro",custom:"Color personalizado"}
+};
+var LANGS={tr:"Türkçe",en:"English",es:"Español"};
+var SHAPES=["circle","squircle","square","hexagon","diamond"];
+var COLORS=["#ff5a36","#2f80ed","#27ae60","#f2c94c","#9b51e0","#eb4d9a","#222222"];
+var sysDark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
+var sysLang=(navigator.language||"tr").slice(0,2);
+var S={shape:"circle",color:COLORS[0],theme:sysDark?"dark":"light",lang:I18N[sysLang]?sysLang:"tr",volume:0.8};
+try{var saved=JSON.parse(localStorage.getItem("kaykayZili")||"null");if(saved)for(var k in saved)S[k]=saved[k];}catch(e){}
+function save(){try{localStorage.setItem("kaykayZili",JSON.stringify(S));}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var T=function(k){return I18N[S.lang][k]};
+
+function mk(parent,cls,text,on,fn){var b=document.createElement("button");b.className=cls+(on?" on":"");if(text)b.textContent=text;b.onclick=fn;parent.appendChild(b);return b;}
+
+function render(){
+  document.documentElement.setAttribute("data-theme",S.theme);
+  document.documentElement.lang=S.lang;
+  document.documentElement.style.setProperty("--btn",S.color);
+  $("bell").setAttribute("data-shape",S.shape);
+  $("sub").textContent=T("sub");$("hint").textContent=T("hint");
+  $("t_settings").textContent=T("settings");$("t_shape").textContent=T("shape");
+  $("t_color").textContent=T("color");$("t_theme").textContent=T("theme");$("t_lang").textContent=T("lang");$("t_volume").textContent=T("volume");
+  $("vol").value=Math.round(S.volume*100);$("volpct").textContent=Math.round(S.volume*100)+"%";
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme==="dark"?"#121212":"#f4f4f1";
+  var sh=$("shapes");sh.innerHTML="";
+  SHAPES.forEach(function(s){mk(sh,"opt",T(s),S.shape===s,function(){S.shape=s;save();render();});});
+  var co=$("colors");co.innerHTML="";
+  COLORS.forEach(function(c){var b=mk(co,"sw","",S.color===c,function(){S.color=c;save();render();});b.style.background=c;b.setAttribute("aria-label",c);});
+  var ci=document.createElement("input");ci.type="color";ci.value=S.color;ci.title=T("custom");
+  ci.oninput=function(){S.color=ci.value;document.documentElement.style.setProperty("--btn",S.color);};
+  ci.onchange=function(){save();render();};co.appendChild(ci);
+  var th=$("themes");th.innerHTML="";
+  ["light","dark"].forEach(function(t){mk(th,"opt",T(t),S.theme===t,function(){S.theme=t;save();render();});});
+  var lg=$("langs");lg.innerHTML="";
+  Object.keys(LANGS).forEach(function(l){mk(lg,"opt",LANGS[l],S.lang===l,function(){S.lang=l;save();render();});});
+}
+
+/* Bisiklet zili sesi (Web Audio ile sentezlenir) */
+var ctx=null,master=null;
+function ring(){
+  try{
+    if(!ctx){
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      master=ctx.createGain();
+      var comp=ctx.createDynamicsCompressor();
+      master.connect(comp);comp.connect(ctx.destination);
+    }
+    if(ctx.state==="suspended")ctx.resume();
+    master.gain.value=S.volume*S.volume*2.2;
+    var now=ctx.currentTime;
+    [0,0.16].forEach(function(off){
+      var t=now+off;
+      [[2637,0.55],[3951,0.35],[5274,0.22],[7040,0.12]].forEach(function(p,i){
+        [1,1.012].forEach(function(det){
+          var o=ctx.createOscillator(),g=ctx.createGain();
+          o.type="sine";o.frequency.value=p[0]*det;
+          g.gain.setValueAtTime(0.0001,t);
+          g.gain.exponentialRampToValueAtTime(p[1]*0.35,t+0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001,t+0.9-i*0.12);
+          o.connect(g);g.connect(master);o.start(t);o.stop(t+1);
+        });
+      });
+    });
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(25);}catch(e){}
+}
+var bell=$("bell");
+bell.addEventListener("pointerdown",function(e){e.preventDefault();bell.classList.add("pressed");ring();});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){bell.addEventListener(ev,function(){bell.classList.remove("pressed");});});
+var vol=$("vol");
+vol.addEventListener("input",function(){S.volume=vol.value/100;$("volpct").textContent=vol.value+"%";});
+vol.addEventListener("change",function(){save();ring();});
+$("gear").onclick=function(){$("panel").classList.add("open");};
+$("close").onclick=function(){$("panel").classList.remove("open");};
+$("panel").addEventListener("click",function(e){if(e.target===$("panel"))$("panel").classList.remove("open");});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
